@@ -242,6 +242,13 @@ class Phone:
     async def key(self, combo: str) -> None:
         await self.device.send(f"key {combo}")
 
+    async def open_app(self, name: str) -> None:
+        """Spotlight (cmd+space) with the app's name typed; the next step taps the app (Pointer.openApp)."""
+        await self.go_home()
+        await self.key("cmd+space")
+        await asyncio.sleep(0.7)
+        await self.type(name)
+
     async def go_home(self) -> None:
         """Swipe up from the home indicator (no rest at the end: that would open the app switcher)."""
         await self._edge_swipe((0.5, 0.9), (0, EDGE_PUSH), (0.5, 1.0), (0.5, 0.6))

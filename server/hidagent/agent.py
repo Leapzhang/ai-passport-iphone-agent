@@ -21,8 +21,7 @@ PLANNER_PROMPT = """You plan tasks on an iPhone. Given the goal and the current 
 write a short numbered plan (at most 6 steps) of what to do on screen. Plain text only, in English.
 Plan only what the goal needs, from what you can see; never invent accounts, emails, logins or
 screens you have not seen. Later steps can stay general (e.g. "Draw the face on the canvas").
-To open an app, prefer search over paging through home screens: tap the "Search" pill above
-the dock (or swipe down from the middle of the home screen), type the app name, tap the result."""
+To open an app, write "Open <app name>": it is searched by name in Spotlight, from any screen."""
 
 ACTOR_PROMPT = """You operate an iPhone through a mouse pointer. You see the current screen.
 Reply in this format, nothing else:
@@ -61,6 +60,7 @@ Actions:
   circle X Y R              (draw a circle centered at X Y; R is the radius in x units)
   type TEXT                 (any text, Chinese too; tap the input field first and check the result)
   key COMBO                 (enter, backspace, esc, cmd+a, ...)
+  open APP                  (search Spotlight for the app by name; then tap the app in the results)
   home | back | wait
   replan                    (the plan no longer fits the screen)
   done ANSWER               (the goal is reached; ANSWER is the result for the user)
@@ -75,8 +75,8 @@ META = ("t", "thought", "thought_zh", "think_s", "act_s", "shot", "_shot", "chan
 # action name -> argument names; numeric arguments are 0-1000 screen coordinates
 ACTIONS = {"tap": ("x", "y"), "swipe": ("x1", "y1", "x2", "y2"), "circle": ("x", "y", "r"), "path": ("points",),
            "type": ("text",), "key": ("combo",), "done": ("answer",), "fail": ("reason",),
-           "home": (), "back": (), "wait": (), "replan": ()}
-TEXT_ARGS = ("text", "combo", "answer", "reason")
+           "home": (), "back": (), "wait": (), "replan": (), "open": ("app",)}
+TEXT_ARGS = ("text", "combo", "answer", "reason", "app")
 
 
 def parse_command(line: str) -> dict:
@@ -295,6 +295,7 @@ class Agent:
             case "type": await self.phone.type(a["text"])
             case "key": await self.phone.key(a["combo"])
             case "home": await self.phone.go_home()
+            case "open": await self.phone.open_app(a["app"])
             case "back": await self.phone.go_back()
             case "wait": pass
             case other: raise ValueError(f"unknown action {other!r}")
